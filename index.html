@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi XI TJKT 2 SKANSAPRASTA</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+color:white;
+}
+
+nav{
+background:#020617;
+padding:15px;
+display:flex;
+justify-content:space-between;
+}
+
+nav a{
+color:white;
+text-decoration:none;
+margin-left:20px;
+}
+
+.hero{
+text-align:center;
+padding:80px;
+background:linear-gradient(90deg,#0ea5e9,#22c55e);
+}
+
+section{
+padding:40px;
+max-width:900px;
+margin:auto;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+margin:20px 0;
+border-radius:10px;
+}
+
+input{
+padding:10px;
+width:100%;
+margin-top:10px;
+border:none;
+border-radius:5px;
+}
+
+button{
+padding:10px 20px;
+margin-top:10px;
+background:#22c55e;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.admin{
+display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+<h3>XI TJKT 2 SKANSAPRASTA</h3>
+<div>
+<a href="#login">Login</a>
+<a href="#scan">Scan</a>
+<a href="#admin">Admin</a>
+</div>
+</nav>
+
+<div class="hero">
+<h1>Absensi XI TJKT 2</h1>
+<p>Teknik Jaringan Komputer dan Telekomunikasi</p>
+<p>SKANSAPRASTA</p>
+</div>
+
+<section id="login">
+
+<h2>Login Siswa</h2>
+
+<div class="card">
+
+<input id="nama" placeholder="Masukkan nama">
+
+<button onclick="login()">Absen</button>
+
+<p id="status"></p>
+
+</div>
+
+</section>
+
+<section id="scan">
+
+<h2>Scan QR Absen</h2>
+
+<div class="card">
+
+<button onclick="startScanner()">Scan QR</button>
+
+<div id="reader" style="width:300px;"></div>
+
+</div>
+
+</section>
+
+<section id="admin">
+
+<h2>Login Admin</h2>
+
+<div class="card">
+
+<input id="pass" type="password" placeholder="Password admin">
+
+<button onclick="adminLogin()">Login Admin</button>
+
+</div>
+
+<div class="card admin" id="panel">
+
+<h3>Daftar Absen</h3>
+
+<ul id="list"></ul>
+
+<button onclick="resetAbsen()">Reset Absen</button>
+
+</div>
+
+</section>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+
+let absen = JSON.parse(localStorage.getItem("absen")) || [];
+
+function login(){
+
+let nama=document.getElementById("nama").value;
+
+if(nama==""){
+alert("Masukkan nama");
+return;
+}
+
+let waktu = new Date().toLocaleString();
+
+let data = {
+nama: nama,
+waktu: waktu
+};
+
+absen.push(data);
+
+localStorage.setItem("absen",JSON.stringify(absen));
+
+document.getElementById("status").innerHTML="Berhasil absen ✔";
+
+}
+
+function startScanner(){
+
+const scanner = new Html5QrcodeScanner(
+"reader",
+{ fps: 10, qrbox: 250 }
+);
+
+scanner.render(success);
+
+}
+
+function success(){
+
+let nama = prompt("Masukkan nama kamu");
+
+let waktu = new Date().toLocaleString();
+
+let data = {
+nama: nama,
+waktu: waktu
+};
+
+absen.push(data);
+
+localStorage.setItem("absen",JSON.stringify(absen));
+
+alert("Absen berhasil ✔");
+
+}
+
+function adminLogin(){
+
+let pass=document.getElementById("pass").value;
+
+if(pass=="admin123"){
+
+document.getElementById("panel").style.display="block";
+
+tampil();
+
+}else{
+
+alert("Password salah");
+
+}
+
+}
+
+function tampil(){
+
+let list=document.getElementById("list");
+
+list.innerHTML="";
+
+absen.forEach(function(d){
+
+let li=document.createElement("li");
+
+li.textContent = d.nama + " | " + d.waktu;
+
+list.appendChild(li);
+
+});
+
+}
+
+function resetAbsen(){
+
+localStorage.removeItem("absen");
+
+location.reload();
+
+}
+
+</script>
+
+</body>
+</html>
